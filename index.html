@@ -24,11 +24,15 @@ a.game:active{transform:scale(.98)}
 .game span{color:var(--muted);font-size:14px;line-height:1.4;display:block;margin-top:2px}
 .game .go{margin-left:auto;color:var(--green);font-size:22px;flex:none}
 .live{font-size:12px;color:var(--gold);font-weight:600;margin-top:4px;display:block}
+.moved{background:#f2c230;color:#1d1600;border-radius:14px;padding:16px;margin-bottom:14px}
+.moved b{font-size:19px;display:block}.moved p{margin:4px 0 12px;font-size:15px;line-height:1.4}
+.moved a{display:block;background:#0c3324;color:#fff;border-radius:10px;padding:14px;text-align:center;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><h1>Golf</h1><div class="sub">Side games for the group</div></header>
+  <div class="moved"><b>Golf has moved to golf.hdixon.app</b><p id="mtext">Start new games there.</p><a id="mgo" href="https://golf.hdixon.app/">Open the new site</a></div>
   <div class="label">On the course</div>
   <a class="game" href="wolf.html">
     <div class="icon">🐺</div>
@@ -43,6 +47,19 @@ a.game:active{transform:scale(.98)}
   </a>
 </div>
 <script>
+// Finished games are saved per site, so carry them over in the link's # part (never sent to
+// a server). This only copies: everything stays here too.
+(()=>{
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+  const w=read('wolf.v1'),s=read('stymies.v1'),arr=v=>Array.isArray(v)?v:[];
+  const data={wolf:arr(w.history),stymies:arr(s.history)},n=data.wolf.length+data.stymies.length;
+  const going=arr(w.games).length+arr(s.games).length,pl=c=>c+' game'+(c===1?'':'s');
+  const note=going?' You have '+pl(going)+' still going: finish '+(going===1?'it':'them')+' here first, then come back.':'';
+  if(!n){document.getElementById('mtext').textContent='Start new games there.'+note;return}
+  document.getElementById('mtext').textContent='You have '+pl(n)+' under Past games on this phone. Copy '+(n===1?'it':'them')+' to the new site; nothing is removed here.'+note;
+  const a=document.getElementById('mgo');a.textContent='Move my games';
+  a.href='https://golf.hdixon.app/import.html#games='+encodeURIComponent(JSON.stringify(data));
+})();
 // show "2 games going" under each app, read from that app's saved games on this phone
 document.querySelectorAll('.live').forEach(el=>{
   try{
